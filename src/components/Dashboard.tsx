@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Typography, Container, Box, Button, Card, CardContent, Grid } from '@mui/material';
 import { Link } from 'react-router-dom';
+import io from 'socket.io-client';
+
+const socket = io('http://localhost:3001');
 
 interface Project {
   id: number;
@@ -18,13 +21,14 @@ const Dashboard: React.FC = () => {
     const fetchProjects = async () => {
       try {
         const token = localStorage.getItem('token');
-        const response = await fetch('/api/projects', {
+        const response = await fetch('http://localhost:3001/api/projects', {
           headers: {
             'Authorization': `Bearer ${token}`,
           },
         });
         if (response.ok) {
           const data = await response.json();
+          console.log('Received projects:', data); // <-- ADDING LOG
           setProjects(data);
         } else {
           console.error('Failed to fetch projects');
@@ -34,6 +38,14 @@ const Dashboard: React.FC = () => {
       }
     };
     fetchProjects();
+
+    socket.on('newProject', (newProject: Project) => {
+      setProjects((prevProjects) => [newProject, ...prevProjects]);
+    });
+
+    return () => {
+      socket.off('newProject');
+    };
   }, []);
 
   return (
@@ -42,9 +54,17 @@ const Dashboard: React.FC = () => {
         <Typography variant="h4" component="h1" gutterBottom>
           Project Dashboard
         </Typography>
-        <Button variant="contained" color="primary" component={Link} to="/projects/new">
-          Post New Project
-        </Button>
+        <Typography variant="subtitle1" gutterBottom>
+          Welcome! You are currently logged in as a client. To become a freelancer and bid on projects, please create a freelancer profile.
+        </Typography>
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, mb: 4 }}>
+          <Button variant="contained" color="primary" component={Link} to="/projects/new">
+            Post New Project
+          </Button>
+          <Button variant="contained" color="secondary" component={Link} to="/profile">
+            Become a Freelancer
+          </Button>
+        </Box>
 
         <Box sx={{ mt: 4 }}>
           <Typography variant="h5" component="h2" gutterBottom>
@@ -52,7 +72,7 @@ const Dashboard: React.FC = () => {
           </Typography>
           <Grid container spacing={3}>
             {projects.map((project) => (
-              <Grid xs={12} sm={6} md={4} key={project.id}>
+              <Grid item xs={12} sm={6} md={4} lg={3} key={project.id}>
                 <Card>
                   <CardContent>
                     <Typography variant="h6" component="div">

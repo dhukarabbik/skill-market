@@ -10,15 +10,27 @@ const ProjectForm: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (!title || !description || !budget) {
+      alert('Please fill in all required fields.');
+      return;
+    }
+
+    const parsedBudget = Number(budget);
+    if (isNaN(parsedBudget)) {
+      alert('Budget must be a valid number.');
+      return;
+    }
+
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch('/api/projects', {
+      const response = await fetch('http://localhost:3001/api/projects', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`,
         },
-        body: JSON.stringify({ title, description, budget: Number(budget) }),
+        body: JSON.stringify({ title, description, budget: parsedBudget }),
       });
 
       if (response.ok) {

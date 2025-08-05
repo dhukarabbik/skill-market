@@ -20,6 +20,9 @@ const Matchmaking: React.FC = () => {
   const [selectedFreelancer, setSelectedFreelancer] = useState<number | string>('');
   const [matchScore, setMatchScore] = useState<number | null>(null);
 
+  const currentSelectedProject = projects.find(p => p.id === selectedProject);
+  const currentSelectedFreelancer = freelancers.find(f => f.user_id === selectedFreelancer);
+
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -27,19 +30,23 @@ const Matchmaking: React.FC = () => {
         if (!token) return;
 
         // Fetch projects
-        const projectsResponse = await fetch('/api/projects', {
+        const projectsResponse = await fetch('http://localhost:3001/api/projects', {
           headers: { 'Authorization': `Bearer ${token}` },
         });
         if (projectsResponse.ok) {
-          setProjects(await projectsResponse.json());
+          const data = await projectsResponse.json();
+          console.log('Fetched projects for matchmaking:', data);
+          setProjects(data);
         }
 
         // Fetch freelancers
-        const freelancersResponse = await fetch('/api/freelancers', {
+        const freelancersResponse = await fetch('http://localhost:3001/api/freelancers', {
           headers: { 'Authorization': `Bearer ${token}` },
         });
         if (freelancersResponse.ok) {
-          setFreelancers(await freelancersResponse.json());
+          const data = await freelancersResponse.json();
+          console.log('Fetched freelancers for matchmaking:', data);
+          setFreelancers(data);
         }
       } catch (error) {
         console.error('Error fetching data:', error);
@@ -53,7 +60,7 @@ const Matchmaking: React.FC = () => {
       const token = localStorage.getItem('token');
       if (!token || !selectedProject || !selectedFreelancer) return;
 
-      const response = await fetch('/api/match', {
+      const response = await fetch('http://localhost:3001/api/match', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -103,6 +110,14 @@ const Matchmaking: React.FC = () => {
           </Select>
         </FormControl>
 
+        {currentSelectedProject && (
+          <Box sx={{ mb: 2, p: 2, border: '1px solid #eee', borderRadius: '4px' }}>
+            <Typography variant="subtitle1">Project Details:</Typography>
+            <Typography variant="body2"><strong>Title:</strong> {currentSelectedProject.title}</Typography>
+            <Typography variant="body2"><strong>Description:</strong> {currentSelectedProject.description}</Typography>
+          </Box>
+        )}
+
         <FormControl fullWidth sx={{ mb: 2 }}>
           <InputLabel id="freelancer-select-label">Select Freelancer</InputLabel>
           <Select
@@ -119,6 +134,14 @@ const Matchmaking: React.FC = () => {
             ))}
           </Select>
         </FormControl>
+
+        {currentSelectedFreelancer && (
+          <Box sx={{ mb: 2, p: 2, border: '1px solid #eee', borderRadius: '4px' }}>
+            <Typography variant="subtitle1">Freelancer Details:</Typography>
+            <Typography variant="body2"><strong>Email:</strong> {currentSelectedFreelancer.email}</Typography>
+            <Typography variant="body2"><strong>Skills:</strong> {currentSelectedFreelancer.skills ? currentSelectedFreelancer.skills.join(', ') : 'No skills'}</Typography>
+          </Box>
+        )}
 
         <Button
           variant="contained"

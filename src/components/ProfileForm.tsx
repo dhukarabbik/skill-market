@@ -167,9 +167,9 @@ const ProfileForm: React.FC = () => {
           alert(errorData.message || 'Failed to create profile');
         }
       } else {
-        const errorData = await response.json();
-        console.error('Failed to update profile:', errorData);
-        alert(errorData.message || 'Failed to update profile');
+        const errorText = await response.text();
+        console.error('Failed to update profile:', errorText);
+        alert(errorText || 'Failed to update profile');
       }
     } catch (error) {
       console.error('Error saving profile:', error);
